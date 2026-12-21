@@ -37,8 +37,10 @@ router.post('/', auth, async (req, res) => {
       return res.status(400).json({ message: 'All fields are required' });
     }
 
-    // Calculate total and validate products
+    // Calculate total and validate products; price is taken from the stored
+    // product, never from the client, so a request can't under-charge itself
     let total = 0;
+    const validatedItems = [];
     for (const item of items) {
       const product = await Product.findById(item.product);
       if (!product) {
@@ -48,12 +50,17 @@ router.post('/', auth, async (req, res) => {
         return res.status(400).json({ message: `Insufficient stock for ${product.name}` });
       }
       total += product.price * item.quantity;
+      validatedItems.push({
+        product: product._id,
+        quantity: item.quantity,
+        price: product.price
+      });
     }
 
     // Create order
     const order = new Order({
       user: req.user.userId,
-      items,
+      items: validatedItems,
       total,
       paymentMethod,
       address,
