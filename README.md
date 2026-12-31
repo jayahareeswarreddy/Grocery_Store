@@ -85,3 +85,11 @@ putting this anywhere public — it is a convenience for local work, not a real 
 The application code originated as a group project and was authored collaboratively;
 this repository is a cleaned-up copy. It is published for portfolio purposes rather
 than as a maintained product.
+
+## Tests
+
+```bash
+cd backend && npm test   # 35 tests, no database needed (models are stubbed)
+```
+
+They cover the login check, registration, and order creation: prices come from the stored product, empty carts and bad quantities are refused, stock cannot be oversold by two simultaneous orders, and stock is returned if an order fails. CI runs them and a frontend build on every push.

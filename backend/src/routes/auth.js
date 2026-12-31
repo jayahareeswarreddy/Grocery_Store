@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { jwtSecret } = require('../config');
 
 // Register
 router.post('/register', async (req, res) => {
@@ -35,7 +36,7 @@ router.post('/register', async (req, res) => {
     // Generate JWT token
     const token = jwt.sign(
       { userId: user._id, userType: user.userType },
-      process.env.JWT_SECRET || 'your-secret-key',
+      jwtSecret(),
       { expiresIn: '24h' }
     );
 
@@ -75,7 +76,7 @@ router.post('/login', async (req, res) => {
     // Generate JWT token
     const token = jwt.sign(
       { userId: user._id, userType: user.userType },
-      process.env.JWT_SECRET || 'your-secret-key',
+      jwtSecret(),
       { expiresIn: '24h' }
     );
 
